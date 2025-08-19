@@ -1,0 +1,203 @@
+<!doctype html>
+<html lang="th">
+<head>
+  <meta charset="utf-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1" />
+  <title>JKNOW PAY (Web Demo)</title>
+
+  <!-- Inter + Material Icons -->
+  <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;600;800&family=Material+Icons&display=swap" rel="stylesheet" />
+
+  <style>
+    :root{
+      --blue:#2563EB; --bg:#f7f8fb; --card:#fff; --fg:#0f172a; --muted:#475569; --bd:#e2e8f0; --green:#059669; --red:#dc2626;
+    }
+    *{box-sizing:border-box}
+    html,body{margin:0;background:var(--bg);color:var(--fg);font:16px/1.5 Inter,system-ui,-apple-system,Segoe UI,Roboto,Arial}
+    .appbar{position:sticky;top:0;z-index:10;background:var(--card);border-bottom:1px solid var(--bd);padding:12px 16px;font-weight:800}
+    .shell{max-width:980px;margin:0 auto;padding:16px}
+    .card{background:var(--card);border:1px solid var(--bd);border-radius:16px;padding:16px;box-shadow:0 1px 2px rgba(0,0,0,.03)}
+    .row{display:flex;gap:12px;align-items:center}
+    .avatar{width:48px;height:48px;border-radius:999px;background:color-mix(in oklab, var(--blue) 15%, white);display:grid;place-items:center}
+    .muted{color:var(--muted)}
+    .grid{display:grid;grid-template-columns:repeat(3,1fr);gap:12px}
+    .btn{display:grid;place-items:center;gap:6px;padding:14px;border:1px solid var(--bd);border-radius:16px;background:#fff;cursor:pointer;transition:.15s}
+    .btn:hover{box-shadow:0 2px 8px rgba(0,0,0,.06);transform:translateY(-1px)}
+    .btn .material-icons{color:var(--blue);font-size:32px}
+    .full{width:100%}
+    .primary{background:var(--blue);color:#fff;border:none}
+    .sp-16{height:16px}
+    .sp-20{height:20px}
+    .hidden{display:none !important}
+    .tx{display:flex;justify-content:space-between;border-bottom:1px dashed var(--bd);padding:10px 0}
+    .tx .amt.pos{color:var(--green);font-weight:700}
+    .tx .amt.neg{color:var(--red);font-weight:700}
+    .toast{position:fixed;left:50%;bottom:20px;transform:translateX(-50%);background:#111;color:#fff;padding:10px 14px;border-radius:10px;opacity:0;pointer-events:none;transition:.2s}
+    .toast.show{opacity:1}
+    @media (max-width:560px){ .grid{grid-template-columns:repeat(3,1fr)} }
+  </style>
+</head>
+<body>
+  <div class="appbar">JKNOW PAY</div>
+
+  <div class="shell">
+    <!-- HOME -->
+    <section id="page-home" class="page">
+      <div class="card">
+        <div class="row">
+          <div class="avatar"><span class="material-icons">person</span></div>
+          <div>
+            <div style="font-weight:800;font-size:20px">Hello, Juki</div>
+            <div class="muted">ยินดีต้อนรับกลับ</div>
+          </div>
+        </div>
+      </div>
+
+      <div class="sp-16"></div>
+
+      <div class="card">
+        <div class="row">
+          <span class="material-icons">card_giftcard</span>
+          <div style="font-weight:600">Points Balance</div>
+        </div>
+        <div class="sp-16"></div>
+        <div class="row" style="justify-content:space-between">
+          <div class="muted">แต้มที่มี</div>
+          <div style="font-weight:800" id="points">3500 P</div>
+        </div>
+        <div class="muted" style="margin-top:8px">10% off at partner stores</div>
+      </div>
+
+      <div class="sp-16"></div>
+
+      <div class="grid">
+        <button class="btn" data-go="transit"><span class="material-icons">train</span><div>Transit</div></button>
+        <button class="btn" data-go="disaster"><span class="material-icons">warning</span><div>Disaster Info</div></button>
+        <button class="btn" data-go="eateries"><span class="material-icons">restaurant</span><div>Eateries</div></button>
+        <button class="btn" data-go="topup"><span class="material-icons">qr_code</span><div>Top Up</div></button>
+        <button class="btn" data-go="nfc"><span class="material-icons">nfc</span><div>NFC Payment</div></button>
+        <button class="btn" data-go="rewards"><span class="material-icons">card_membership</span><div>Rewards</div></button>
+      </div>
+
+      <div class="sp-20"></div>
+
+      <button class="primary full" id="nfcQuick" style="padding:12px;border-radius:12px">
+        <span class="row" style="justify-content:center;gap:8px;color:#fff">
+          <span class="material-icons">nfc</span> Pay with NFC
+        </span>
+      </button>
+    </section>
+
+    <!-- TRANSIT -->
+    <section id="page-transit" class="page hidden">
+      <div class="card">
+        <h3 class="row"><span class="material-icons">train</span> Transit</h3>
+        <p>Search routes, buy JR/Metro tickets (mock).</p>
+        <button class="btn" onclick="go('home')" style="margin-top:6px"><span class="material-icons">arrow_back</span>Back</button>
+      </div>
+    </section>
+
+    <!-- DISASTER -->
+    <section id="page-disaster" class="page hidden">
+      <div class="card">
+        <h3 class="row"><span class="material-icons">warning</span> Disaster Info</h3>
+        <p>Real-time alerts & shelters (mock).</p>
+        <button class="btn" onclick="go('home')" style="margin-top:6px"><span class="material-icons">arrow_back</span>Back</button>
+      </div>
+    </section>
+
+    <!-- EATERIES -->
+    <section id="page-eateries" class="page hidden">
+      <div class="card">
+        <h3 class="row"><span class="material-icons">restaurant</span> Eateries</h3>
+        <p>Nearby restaurants & pay-in-app (mock).</p>
+        <button class="btn" onclick="go('home')" style="margin-top:6px"><span class="material-icons">arrow_back</span>Back</button>
+      </div>
+    </section>
+
+    <!-- TOPUP -->
+    <section id="page-topup" class="page hidden">
+      <div class="card">
+        <h3 class="row"><span class="material-icons">qr_code</span> Top Up</h3>
+        <p>QR top-up & IC card recharge (mock).</p>
+        <div class="row" style="gap:8px;margin-top:8px">
+          <input id="tuAmount" type="number" placeholder="ใส่จำนวน (เยน)" style="flex:1;padding:10px;border:1px solid var(--bd);border-radius:10px">
+          <button class="primary" onclick="topup()" style="padding:10px 14px;border-radius:10px">เติม</button>
+        </div>
+        <button class="btn" onclick="go('home')" style="margin-top:10px"><span class="material-icons">arrow_back</span>Back</button>
+      </div>
+    </section>
+
+    <!-- NFC -->
+    <section id="page-nfc" class="page hidden">
+      <div class="card" style="text-align:center">
+        <h3 class="row" style="justify-content:center"><span class="material-icons">nfc</span> NFC Payment</h3>
+        <div class="sp-16"></div>
+        <div class="material-icons" style="font-size:96px;color:var(--blue)">nfc</div>
+        <div class="sp-16"></div>
+        <div>Hold near the reader</div>
+        <div style="font-size:32px;font-weight:800;margin-top:6px" id="amountText">980 yen</div>
+        <div class="sp-16"></div>
+        <button class="primary" onclick="payNfc()" style="padding:12px 18px;border-radius:12px">Pay 980 yen</button>
+        <button class="btn" onclick="go('home')" style="margin-top:10px"><span class="material-icons">arrow_back</span>Back</button>
+      </div>
+    </section>
+
+    <!-- REWARDS -->
+    <section id="page-rewards" class="page hidden">
+      <div class="card">
+        <h3 class="row"><span class="material-icons">card_membership</span> Rewards</h3>
+        <p>Earn & redeem points (mock).</p>
+        <button class="btn" onclick="go('home')" style="margin-top:6px"><span class="material-icons">arrow_back</span>Back</button>
+      </div>
+    </section>
+  </div>
+
+  <div class="toast" id="toast">Done</div>
+
+  <script>
+    // SPA navigation (hash-based)
+    const PAGES = ["home","transit","disaster","eateries","topup","nfc","rewards"];
+    function go(name){
+      if(!PAGES.includes(name)) name="home";
+      location.hash = "#/"+name;
+    }
+    function render(){
+      const id = (location.hash.replace("#/","") || "home");
+      PAGES.forEach(p=>{
+        document.getElementById("page-"+p).classList.toggle("hidden", p!==id);
+      });
+    }
+    window.addEventListener("hashchange", render);
+    render();
+
+    document.querySelectorAll('[data-go]').forEach(b=>{
+      b.addEventListener('click', ()=> go(b.dataset.go));
+    });
+    document.getElementById('nfcQuick').onclick = ()=> go('nfc');
+
+    // Simple Points + Topup mock
+    let points = 3500;
+    const pointsEl = document.getElementById('points');
+    function showToast(msg){
+      const t = document.getElementById('toast');
+      t.textContent = msg; t.classList.add('show');
+      setTimeout(()=>t.classList.remove('show'), 1400);
+    }
+    function topup(){
+      const n = parseInt(document.getElementById('tuAmount').value||"0",10);
+      if(!n || n<=0) return showToast("กรุณาใส่จำนวนให้ถูกต้อง");
+      points += Math.round(n/10); // สมมติ 10 เยน = 1 แต้ม
+      pointsEl.textContent = points + " P";
+      document.getElementById('tuAmount').value = "";
+      showToast("เติมเงินสำเร็จ +แต้มเพิ่ม");
+      go('home');
+    }
+
+    // NFC mock
+    function payNfc(){
+      showToast("Payment simulated (mock).");
+    }
+  </script>
+</body>
+</html>
